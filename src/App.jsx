@@ -1,7 +1,20 @@
 import { useState, useEffect } from 'react'
 import './App.css'
 import WeatherBox from './component/WeatherBox.jsx';
-import WeatherButton from "./component/WeatherButton.jsx";
+import WeatherButton from './component/WeatherButton.jsx';
+import init from './assets/init.png'
+import clouds from  './assets/clouds.png';
+import rain from './assets/rain.png';
+import snow from './assets/snow.png';
+import wind from './assets/wind.png';
+
+const weather_image = {
+  init: { name: 'init', img: init }, 
+  clouds: { name: 'Clouds', img: clouds },
+  rain: { name: 'Rain', img: rain },
+  snow: { name: 'Snow', img: snow },
+  wind: { name: 'Wind', img: wind }
+};
 
 
 // 1. 앱 실행 시 현재 위치기반 날씨 노출
@@ -14,6 +27,14 @@ import WeatherButton from "./component/WeatherButton.jsx";
 function App() {
 
   const [weather, setWeather] = useState(null);
+  // OpenWeather의 main 값을 기반으로 이미지 선택, 매칭 실패 시 init 사용
+  const currentCondition = weather?.weather?.[0]?.main;
+
+  const currentImg =
+    Object.values(weather_image).find((todayWeather) =>
+        todayWeather.name === currentCondition)?.img
+      || weather_image.init.img;
+
   const getCurrentLocation = () => {
     navigator.geolocation.getCurrentPosition((position) => {
       const lat = position.coords.latitude
@@ -27,7 +48,7 @@ function App() {
   const getWeatherByCurrentLocation = async (lat, lon) => {
     const apiKeyVal = `5bae92620c690ba69b721cfa67366934`;
     const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKeyVal}&units=metric`
-    console.log('url?? ', url);
+
     let response = await fetch(url);
     let data = await response.json();
     setWeather(data);
@@ -38,9 +59,15 @@ function App() {
   }, []);
 
   return (
-    <div>
+    <div style={{
+      minHeight: '100vh',
+      backgroundImage: `url(${currentImg})`,
+      backgroundSize: 'cover',
+      backgroundRepeat: 'no-repeat',
+      backgroundPosition: 'center'
+    }}>
       <div className='container'>
-        <WeatherBox weather={weather} />
+        <WeatherBox weather={weather} weatherImg={currentImg} />
         <WeatherButton />
       </div>
 
@@ -49,3 +76,4 @@ function App() {
 }
 
 export default App
+

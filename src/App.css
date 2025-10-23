@@ -1,8 +1,6 @@
 body {
-    background: url("https://static9.depositphotos.com/1593759/1168/i/450/depositphotos_11687543-stock-photo-the-sun-above-the-horizon.jpg");
-    height: 100vh;
-    background-repeat: no-repeat;
-    background-size: cover;
+    margin: 0;
+    min-height: 100vh;
 }
 
 .container {
