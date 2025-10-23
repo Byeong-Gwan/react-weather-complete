@@ -12,7 +12,7 @@ import wind from './assets/wind.png';
 * - 상수: image 가져오기 위해 객체 선언
 */
 const weather_image = {
-  init: { name: 'init', img: init }, 
+  init: { name: 'init', img: init },
   clouds: { name: 'Clouds', img: clouds },
   rain: { name: 'Rain', img: rain },
   snow: { name: 'Snow', img: snow },
