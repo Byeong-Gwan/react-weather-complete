@@ -8,6 +8,7 @@ import clouds from  './assets/clouds.png';
 import rain from './assets/rain.png';
 import snow from './assets/snow.png';
 import wind from './assets/wind.png';
+import { ClipLoader } from "react-spinners";
 
 /*
 * - 상수: image 가져오기 위해 객체 선언
@@ -34,6 +35,7 @@ const url = 'https://api.openweathermap.org/data/2.5/weather?' // 공통으로 �
 // 6. 데이터를 들고오는 동안 로딩 스피너 누출
 // 선택. 초기 이미지 및 날씨별 이미지 노출(선택)
 function App() {
+  const [loading, setLoading] = useState(false);
   const [weather, setWeather] = useState(null);
   const [city, setCity] = useState('');
   const cities = ['paris','seoul', 'tokyo', 'new york'];
@@ -66,9 +68,11 @@ function App() {
   const getWeatherByCurrentLocation = async (lat, lon) => {
     const currentLocation = `${url}lat=${lat}&lon=${lon}&appid=${apiKeyVal}&units=metric`
 
+    setLoading(true);
     let response = await fetch(currentLocation);
     let data = await response.json();
     setWeather(data);
+    setLoading(false);
   }
 
   /*
@@ -77,9 +81,11 @@ function App() {
   const getWeatherByCity = async () => {
     const cityName = `${url}q=${city}&appid=${apiKeyVal}&units=metric`;
 
+    setLoading(true);
     let response = await fetch(cityName);
     let data = await response.json();
     setWeather(data);
+    setLoading(false);
   }
 
   // useEffect(() => {})
@@ -96,10 +102,18 @@ function App() {
       backgroundRepeat: 'no-repeat',
       backgroundPosition: 'center'
     }}>
+      {loading ? (
+      <div className='container'>
+        <ClipLoader
+          color={'#000'}
+          loading={loading}
+        />
+      </div>) : (
       <div className='container'>
         <WeatherBox weather={weather} weatherImg={currentImg}  />
-        <WeatherButton cities={cities} setCity={setCity} setWeather={getCurrentLocation} />
+        <WeatherButton cities={cities} setCity={setCity} setWeather={getCurrentLocation} selectedCity={city} />
       </div>
+      )}
     </div>
   )
 }

@@ -18,7 +18,7 @@ body {
     max-width: 420px;
     padding: 24px 20px;
     border-radius: 16px;
-    background: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.6);
     border: 1px solid rgba(0,0,0,0.06);
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
     text-align: center;
@@ -60,6 +60,11 @@ body {
     flex: 1 1 auto;
     min-width: 140px;
     font-weight: 600;
+}
+
+.button-group .btn-light {
+  color: #000;
+  border: 1px solid rgba(0, 0, 0, 0.15);
 }
 
 /* Mobile tweaks */
