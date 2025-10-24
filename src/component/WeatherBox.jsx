@@ -2,6 +2,7 @@ import React from "react";
 
 
 const WeatherBox = ({weather}) => {
+    // 화씨 계산
     const fahrenheit = Math.floor(((weather?.main.temp * 9/5) + 32) * 100) / 100;
     console.log('weather??', weather);
     return <div className='weather-box'>

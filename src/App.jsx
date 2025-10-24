@@ -1,7 +1,27 @@
 import { useState, useEffect } from 'react'
 import './App.css'
 import WeatherBox from './component/WeatherBox.jsx';
-import WeatherButton from "./component/WeatherButton.jsx";
+import WeatherButton from './component/WeatherButton.jsx';
+import init from './assets/init.png'
+import clouds from  './assets/clouds.png';
+import rain from './assets/rain.png';
+import snow from './assets/snow.png';
+import wind from './assets/wind.png';
+
+/*
+* - 상수: image 가져오기 위해 객체 선언
+*/
+const weather_image = {
+  init: { name: 'init', img: init }, 
+  clouds: { name: 'Clouds', img: clouds },
+  rain: { name: 'Rain', img: rain },
+  snow: { name: 'Snow', img: snow },
+  wind: { name: 'Wind', img: wind }
+};
+
+// 상수
+const apiKeyVal = `5bae92620c690ba69b721cfa67366934`; // api key
+const url = 'https://api.openweathermap.org/data/2.5/weather?' // 공통으로 사용되는 url
 
 
 // 1. 앱 실행 시 현재 위치기반 날씨 노출
@@ -12,40 +32,75 @@ import WeatherButton from "./component/WeatherButton.jsx";
 // 6. 데이터를 들고오는 동안 로딩 스피너 누출
 // 선택. 초기 이미지 및 날씨별 이미지 노출(선택)
 function App() {
-
   const [weather, setWeather] = useState(null);
+  const [city, setCity] = useState('');
+  const cities = ['paris','seoul', 'tokyo', 'new york'];
+
+  // OpenWeather의 main 값을 기반으로 이미지 선택, 매칭 실패 시 init 사용
+  const currentCondition = weather?.weather?.[0]?.main;
+
+  /*
+  * 날씨별 이미지 처리
+  */
+  const currentImg =
+    Object.values(weather_image).find((todayWeather) =>
+        todayWeather.name === currentCondition)?.img
+      || weather_image.init.img;
+
+  /*
+  * 현재 위치 정보
+  */
   const getCurrentLocation = () => {
     navigator.geolocation.getCurrentPosition((position) => {
-      const lat = position.coords.latitude
-      const lon = position.coords.longitude;
+      const lat = position.coords.latitude // 위도?
+      const lon = position.coords.longitude; // 경도?
       getWeatherByCurrentLocation(lat, lon)
-
-      console.log('lat: ', lat, 'lon: ', lon);
     });
   }
 
+  /*
+  * 현 위치 날씨정보 조회
+  */
   const getWeatherByCurrentLocation = async (lat, lon) => {
-    const apiKeyVal = `5bae92620c690ba69b721cfa67366934`;
-    const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKeyVal}&units=metric`
-    console.log('url?? ', url);
-    let response = await fetch(url);
+    const currentLocation = `${url}lat=${lat}&lon=${lon}&appid=${apiKeyVal}&units=metric`
+
+    let response = await fetch(currentLocation);
     let data = await response.json();
     setWeather(data);
   }
 
+  /*
+  * 선택한 도시 날씨정보 조회
+  */
+  const getWeatherByCity = async () => {
+    const cityName = `${url}q=${city}&appid=${apiKeyVal}&units=metric`;
+
+    let response = await fetch(cityName);
+    let data = await response.json();
+    setWeather(data);
+  }
+
+  // useEffect(() => {})
   useEffect(() => {
-    getCurrentLocation();
-  }, []);
+    // city 값이 '' 이면 현재 날씨정보 아니면 선택한 도시 날씨정보 조회
+    city === '' ? getCurrentLocation() : getWeatherByCity();
+  }, [city]);
 
   return (
-    <div>
+    <div style={{
+      minHeight: '100vh',
+      backgroundImage: `url(${currentImg})`,
+      backgroundSize: 'cover',
+      backgroundRepeat: 'no-repeat',
+      backgroundPosition: 'center'
+    }}>
       <div className='container'>
-        <WeatherBox weather={weather} />
-        <WeatherButton />
+        <WeatherBox weather={weather} weatherImg={currentImg}  />
+        <WeatherButton cities={cities} setCity={setCity} setWeather={getCurrentLocation} />
       </div>
-
     </div>
   )
 }
 
 export default App
+

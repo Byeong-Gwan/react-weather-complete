@@ -2,13 +2,15 @@ import React from "react";
 import { Button } from 'react-bootstrap';
 
 
-const WeatherButton = () => {
+const WeatherButton = ({cities, setCity, setWeather}) => {
+
     return (
         <div className="button-group">
-            <Button variant="warning">Japan</Button>
-            <Button variant="warning">Hawaii</Button>
-            <Button variant="warning">Hungary</Button>
-            <Button variant="warning">Current Location</Button>
+            {cities.map((item, index) => (
+                <Button variant="warning" key={index} onClick={() => setCity(item)}>{item}</Button>
+            ))}
+
+            <Button variant="warning" onClick={() => setWeather()}>Current Location</Button>
         </div>
     )
 }
