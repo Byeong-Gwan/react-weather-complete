@@ -3,6 +3,7 @@ import './App.css'
 import WeatherBox from './component/WeatherBox.jsx';
 import WeatherButton from './component/WeatherButton.jsx';
 import init from './assets/init.png'
+import clear from './assets/clear.png';
 import clouds from  './assets/clouds.png';
 import rain from './assets/rain.png';
 import snow from './assets/snow.png';
@@ -13,6 +14,7 @@ import wind from './assets/wind.png';
 */
 const weather_image = {
   init: { name: 'init', img: init },
+  clear: { name: 'Clear', img: clear },
   clouds: { name: 'Clouds', img: clouds },
   rain: { name: 'Rain', img: rain },
   snow: { name: 'Snow', img: snow },
@@ -87,7 +89,7 @@ function App() {
   }, [city]);
 
   return (
-    <div style={{
+    <div className="app-bg" style={{
       minHeight: '100vh',
       backgroundImage: `url(${currentImg})`,
       backgroundSize: 'cover',
