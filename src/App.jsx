@@ -54,9 +54,20 @@ function App() {
   /*
   * 현재 위치 정보
   */
-  const getCurrentLocation = () => {
+  const getCurrentLocation = (useFallbackOnError = false) => {
     // 권한 팝업/좌표 대기 동안 로딩 표시
     setLoading(true);
+    // 보안 컨텍스트 확인 (HTTPS 또는 localhost)
+    if (!window.isSecureContext) {
+      setLoading(false);
+      if (useFallbackOnError) {
+        setCity('seoul');
+      } else {
+        alert('현재 위치를 사용하려면 HTTPS 환경에서 접속해야 합니다. 배포(https) 또는 터널(ngrok/localtunnel)로 접속해주세요.');
+      }
+      return;
+    }
+
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const lat = position.coords.latitude // 위도
@@ -65,9 +76,18 @@ function App() {
       },
       (error) => {
         console.error('Geolocation error:', error);
-        // 권한 거부/타임아웃 시 기본 도시로 대체 조회
         setLoading(false);
-        setCity('seoul');
+        if (useFallbackOnError) {
+          // 초기 진입 시에는 기본 도시로 대체
+          setCity('seoul');
+        } else {
+          // 사용자가 명시적으로 눌렀다면 안내만
+          const msg =
+            error.code === error.PERMISSION_DENIED
+              ? '위치 권한이 거부되었습니다. 브라우저 사이트 설정에서 위치 권한을 허용해주세요.'
+              : '현재 위치를 가져오지 못했습니다. 네트워크 상태를 확인하거나 잠시 후 다시 시도해주세요.';
+          alert(msg);
+        }
       },
       {
         enableHighAccuracy: true,
@@ -106,7 +126,7 @@ function App() {
   // useEffect(() => {})
   useEffect(() => {
     // city 값이 '' 이면 현재 날씨정보 아니면 선택한 도시 날씨정보 조회
-    city === '' ? getCurrentLocation() : getWeatherByCity();
+    city === '' ? getCurrentLocation(true) : getWeatherByCity();
   }, [city]);
 
   return (
@@ -128,7 +148,12 @@ function App() {
         {weather && (
           <WeatherBox weather={weather} weatherImg={currentImg} />
         )}
-        <WeatherButton cities={cities} setCity={setCity} setWeather={getCurrentLocation} selectedCity={city} />
+        <WeatherButton
+          cities={cities}
+          setCity={setCity}
+          setWeather={() => getCurrentLocation(false)}
+          selectedCity={city}
+        />
       </div>
       )}
     </div>
