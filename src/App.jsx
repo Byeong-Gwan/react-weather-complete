@@ -55,11 +55,26 @@ function App() {
   * 현재 위치 정보
   */
   const getCurrentLocation = () => {
-    navigator.geolocation.getCurrentPosition((position) => {
-      const lat = position.coords.latitude // 위도?
-      const lon = position.coords.longitude; // 경도?
-      getWeatherByCurrentLocation(lat, lon)
-    });
+    // 권한 팝업/좌표 대기 동안 로딩 표시
+    setLoading(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const lat = position.coords.latitude // 위도
+        const lon = position.coords.longitude; // 경도
+        getWeatherByCurrentLocation(lat, lon)
+      },
+      (error) => {
+        console.error('Geolocation error:', error);
+        // 권한 거부/타임아웃 시 기본 도시로 대체 조회
+        setLoading(false);
+        setCity('seoul');
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000, // 10초 후 타임아웃
+        maximumAge: 300000, // 5분 내 캐시 허용
+      }
+    );
   }
 
   /*
@@ -110,7 +125,9 @@ function App() {
         />
       </div>) : (
       <div className='container'>
-        <WeatherBox weather={weather} weatherImg={currentImg}  />
+        {weather && (
+          <WeatherBox weather={weather} weatherImg={currentImg} />
+        )}
         <WeatherButton cities={cities} setCity={setCity} setWeather={getCurrentLocation} selectedCity={city} />
       </div>
       )}
